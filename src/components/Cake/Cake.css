@@ -1,0 +1,223 @@
+.cake-section {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.dark-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--modal-overlay-bg);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s ease-in-out;
+}
+
+.dark-overlay.active {
+  opacity: 1;
+}
+
+.cake-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+  position: relative;
+}
+
+/* CAKE DESIGN */
+.cake {
+  position: relative;
+  width: 280px;
+  height: 250px;
+  margin-bottom: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.cake-plate {
+  width: 320px;
+  height: 20px;
+  background: linear-gradient(135deg, var(--glass-bg), var(--surface-bg-soft));
+  border-radius: 50%;
+  box-shadow: var(--shadow), inset 0 2px 5px rgba(255, 248, 236, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  position: absolute;
+  bottom: 0;
+  z-index: 1;
+}
+
+.cake-tier {
+  position: absolute;
+  background: linear-gradient(to right, #F4C2C2, #ffb6b6, #F4C2C2);
+  border-radius: 10px 10px 0 0;
+  box-shadow: inset 0 10px 20px rgba(255, 255, 255, 0.3), inset 0 -10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.bottom-tier {
+  width: 240px;
+  height: 100px;
+  bottom: 10px;
+  z-index: 2;
+}
+
+.top-tier {
+  width: 180px;
+  height: 80px;
+  bottom: 110px;
+  z-index: 3;
+}
+
+/* Frosting Drips */
+.drip-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.drip {
+  position: absolute;
+  top: 0;
+  background: #FFF5EE;
+  border-radius: 0 0 20px 20px;
+  box-shadow: inset -2px -2px 5px rgba(0,0,0,0.05);
+}
+
+.top-tier .drip-1 { width: 30px; height: 35px; left: 10px; }
+.top-tier .drip-2 { width: 40px; height: 20px; left: 45px; }
+.top-tier .drip-3 { width: 35px; height: 45px; left: 80px; }
+.top-tier .drip-4 { width: 30px; height: 25px; left: 115px; }
+.top-tier .drip-5 { width: 25px; height: 30px; left: 145px; }
+
+.bottom-tier .drip-1 { width: 35px; height: 40px; left: 10px; }
+.bottom-tier .drip-2 { width: 45px; height: 25px; left: 45px; }
+.bottom-tier .drip-3 { width: 30px; height: 50px; left: 85px; }
+.bottom-tier .drip-4 { width: 40px; height: 20px; left: 110px; }
+.bottom-tier .drip-5 { width: 35px; height: 45px; left: 145px; }
+.bottom-tier .drip-6 { width: 30px; height: 30px; left: 175px; }
+.bottom-tier .drip-7 { width: 35px; height: 40px; left: 200px; }
+
+/* Candles */
+.candle {
+  position: absolute;
+  width: 12px;
+  height: 40px;
+  background: repeating-linear-gradient(45deg, #fff, #fff 5px, var(--accent-gold) 5px, var(--accent-gold) 10px);
+  bottom: 190px;
+  z-index: 4;
+  border-radius: 3px 3px 0 0;
+  box-shadow: inset -2px 0 2px rgba(0,0,0,0.1);
+}
+
+.candle-1 { left: 95px; }
+.candle-2 { left: 135px; bottom: 195px; }
+.candle-3 { left: 175px; }
+
+/* Flame */
+.flame {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 20px;
+  background: #ff9d00;
+  border-radius: 50% 50% 20% 20%;
+  box-shadow: 
+    0 0 15px 3px rgba(255, 157, 0, 0.8),
+    0 0 30px 10px rgba(255, 216, 168, 0.6);
+  animation: flicker 0.1s infinite alternate;
+  transform-origin: bottom center;
+  transition: all 0.5s ease;
+}
+
+.flame.blown-out {
+  opacity: 0;
+  transform: translateX(-50%) scale(0);
+}
+
+@keyframes flicker {
+  0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+  100% { transform: translateX(-50%) scale(1.1) rotate(2deg); }
+}
+
+/* Smoke */
+.smoke {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  opacity: 0;
+  filter: blur(2px);
+}
+
+.smoke.active {
+  animation: riseSmoke 3s ease-out forwards;
+}
+
+@keyframes riseSmoke {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(1); }
+  20% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(calc(-50% - 20px), -60px) scale(4); filter: blur(8px); }
+}
+
+/* Action Area */
+.action-area {
+  height: 120px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.blow-btn {
+  font-size: 1.2rem;
+  padding: 18px 45px;
+}
+
+.wish-text {
+  text-align: center;
+  z-index: 10;
+}
+
+.wish-text h2 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  color: var(--accent-gold);
+  font-family: var(--font-serif);
+  text-shadow: 0 0 20px rgba(255, 216, 168, 0.4);
+  margin-bottom: 10px;
+}
+
+.wish-text p {
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  color: var(--text-primary);
+  letter-spacing: 2px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+  .cake {
+    transform: scale(0.8);
+    margin-bottom: 20px;
+  }
+}

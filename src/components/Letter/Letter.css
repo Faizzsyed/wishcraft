@@ -1,0 +1,109 @@
+.letter-section {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 40px 20px;
+  z-index: 10;
+}
+
+/* Floating Hearts Background */
+.hearts-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.floating-heart {
+  position: absolute;
+  bottom: -50px;
+  opacity: 0;
+  font-size: 24px;
+  animation: floatHeart linear infinite;
+  filter: drop-shadow(0 0 10px rgba(244, 194, 194, 0.8));
+}
+
+@keyframes floatHeart {
+  0% {
+    transform: translateY(0) scale(var(--scale)) rotate(-15deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-50vh) scale(var(--scale)) rotate(15deg);
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-120vh) scale(var(--scale)) rotate(-15deg);
+    opacity: 0;
+  }
+}
+
+/* Paper Card with Glass Effect */
+.letter-wrapper {
+  position: relative;
+  max-width: 700px;
+  width: 100%;
+  padding: 60px 50px;
+  z-index: 2;
+  border-radius: 24px;
+  background-color: var(--paper-bg);
+  border: 1px solid var(--accent-border);
+  box-shadow: 
+    var(--shadow),
+    inset 0 0 40px rgba(0, 0, 0, 0.02);
+}
+
+.paper-texture {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* Elegant Typography */
+.letter-content {
+  font-family: var(--font-serif);
+  font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+  line-height: 2;
+  color: var(--paper-text);
+  letter-spacing: 0.5px;
+  text-align: left;
+  white-space: pre-wrap; 
+}
+
+/* Typewriter Cursor */
+.typewriter-text {
+  position: relative;
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background-color: var(--accent-gold);
+  vertical-align: middle;
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 600px) {
+  .letter-wrapper {
+    padding: 40px 25px;
+  }
+}

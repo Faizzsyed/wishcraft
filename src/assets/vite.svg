@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">WishCraft</title>
+  <desc id="desc">WishCraft refined gold monogram mark</desc>
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1a130b"/>
+      <stop offset="1" stop-color="#3a241c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="18" y1="13" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe4b8"/>
+      <stop offset="0.48" stop-color="#d7a35b"/>
+      <stop offset="1" stop-color="#9d6a2f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <path d="M32 10 54 32 32 54 10 32 32 10Z" fill="none" stroke="url(#gold)" stroke-width="2.4"/>
+  <path d="M20 24 26 42 32 29 38 42 44 24" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="18" r="2.4" fill="#ffe4b8"/>
+</svg>

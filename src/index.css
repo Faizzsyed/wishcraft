@@ -1,0 +1,191 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --font-serif: 'Playfair Display', serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-primary: var(--font-sans);
+  --font-accent: var(--font-serif);
+
+  --bg-primary: #050505;
+  --bg-secondary: #101010;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --accent: #ffd8a8;
+  --accent-gold: #ffd8a8;
+  --accent-rose: #f4c2c2;
+  --card-bg: rgba(255, 255, 255, 0.05);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --input-bg: rgba(255, 255, 255, 0.04);
+
+  --bg-color: var(--bg-primary);
+  --glass-bg: var(--card-bg);
+  --glass-border: var(--border-color);
+  --surface-bg: rgba(15, 15, 15, 0.68);
+  --surface-bg-strong: rgba(10, 10, 10, 0.88);
+  --surface-bg-soft: rgba(255, 255, 255, 0.03);
+  --nav-bg: rgba(5, 5, 5, 0.68);
+  --nav-border: rgba(255, 255, 255, 0.06);
+  --hover-bg: rgba(255, 255, 255, 0.07);
+  --button-text-on-accent: #1a130b;
+  --input-border: rgba(255, 255, 255, 0.1);
+  --input-focus-bg: rgba(255, 255, 255, 0.08);
+  --accent-border: rgba(255, 216, 168, 0.35);
+  --accent-glow: rgba(255, 216, 168, 0.25);
+  --rose-glow: rgba(244, 194, 194, 0.22);
+  --muted-line: rgba(255, 255, 255, 0.07);
+  --modal-overlay-bg: rgba(0, 0, 0, 0.8);
+  --phone-frame-bg: rgba(20, 20, 20, 0.82);
+  --phone-screen-bg: #111111;
+  --phone-notch-bg: #050505;
+  --paper-bg: #f8f2e7;
+  --paper-text: #3e2723;
+  --footer-gradient: linear-gradient(-45deg, #050505, #1a0f14, #1c130b, #050505);
+  --receiver-loading-bg: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
+  --particle-star: rgba(255, 255, 255, 1);
+  --particle-default: #ffd8a8;
+  --caption-gradient: linear-gradient(to top, rgba(5, 5, 5, 0.9), transparent);
+  --lightbox-bg: rgba(0, 0, 0, 0.9);
+  --error-color: #ff6b6b;
+  --success-color: #4cd137;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-primary: #f7ead8;
+  --bg-secondary: #efe0c9;
+  --text-primary: #3a241c;
+  --text-secondary: rgba(78, 55, 43, 0.76);
+  --accent: #b9823f;
+  --accent-gold: #b9823f;
+  --accent-rose: #b76e79;
+  --card-bg: rgba(255, 248, 236, 0.68);
+  --border-color: rgba(116, 75, 43, 0.16);
+  --shadow: 0 22px 50px rgba(89, 55, 31, 0.16);
+  --input-bg: rgba(255, 244, 226, 0.72);
+
+  --bg-color: var(--bg-primary);
+  --glass-bg: var(--card-bg);
+  --glass-border: var(--border-color);
+  --surface-bg: rgba(255, 244, 226, 0.72);
+  --surface-bg-strong: rgba(251, 238, 218, 0.9);
+  --surface-bg-soft: rgba(255, 242, 221, 0.5);
+  --nav-bg: rgba(255, 241, 218, 0.78);
+  --nav-border: rgba(116, 75, 43, 0.14);
+  --hover-bg: rgba(185, 130, 63, 0.1);
+  --button-text-on-accent: #2a1810;
+  --input-border: rgba(116, 75, 43, 0.18);
+  --input-focus-bg: rgba(255, 236, 205, 0.86);
+  --accent-border: rgba(185, 130, 63, 0.32);
+  --accent-glow: rgba(185, 130, 63, 0.18);
+  --rose-glow: rgba(183, 110, 121, 0.16);
+  --muted-line: rgba(116, 75, 43, 0.12);
+  --modal-overlay-bg: rgba(57, 35, 24, 0.32);
+  --phone-frame-bg: rgba(71, 45, 31, 0.86);
+  --phone-screen-bg: #f6ead8;
+  --phone-notch-bg: #3a241c;
+  --paper-bg: #fbf1df;
+  --paper-text: #3a241c;
+  --footer-gradient: linear-gradient(-45deg, #f8ead6, #f0d7c4, #f5e4c9, #ead5bd);
+  --receiver-loading-bg: radial-gradient(circle at center, #fff1dc 0%, #f2dfc7 100%);
+  --particle-star: rgba(185, 130, 63, 0.48);
+  --particle-default: #b9823f;
+  --caption-gradient: linear-gradient(to top, rgba(58, 36, 28, 0.82), rgba(58, 36, 28, 0));
+  --lightbox-bg: rgba(45, 28, 20, 0.82);
+  --error-color: #b4232d;
+  --success-color: #247a42;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg-primary);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+body {
+  background:
+    radial-gradient(circle at 18% 8%, var(--accent-glow), transparent 34%),
+    radial-gradient(circle at 86% 14%, var(--rose-glow), transparent 30%),
+    linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: var(--accent-glow);
+  color: var(--text-primary);
+}
+
+/* Utilities */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  transition: background-color 0.35s ease, background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, color 0.35s ease;
+}
+
+/* Hide scrollbar for cleaner look */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+.app-container--splashing {
+  visibility: hidden;
+}

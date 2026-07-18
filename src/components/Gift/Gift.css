@@ -1,0 +1,203 @@
+.gift-section {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 10;
+}
+
+.gift-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1000px;
+}
+
+.gift-instructions {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.gift-instructions h2 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, var(--text-primary), var(--accent-gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gift-instructions p {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.gift-container {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+}
+
+/* Inner Glow when open */
+.gift-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle, rgba(255, 216, 168, 1) 0%, rgba(244, 194, 194, 0.8) 40%, transparent 70%);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  z-index: 0;
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.gift-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+/* Box Body */
+.gift-box-body {
+  position: absolute;
+  bottom: 0;
+  width: 180px;
+  height: 140px;
+  background: linear-gradient(135deg, var(--glass-bg), var(--surface-bg-soft));
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  left: 10px;
+  box-shadow: 
+    inset 0 0 20px rgba(255, 216, 168, 0.1),
+    var(--shadow);
+  overflow: hidden;
+}
+
+/* Box Lid */
+.gift-lid {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  width: 200px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--glass-bg), var(--surface-bg-soft));
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  z-index: 3;
+  transform-origin: bottom left;
+}
+
+/* Ribbons */
+.ribbon-vertical, .ribbon-horizontal, .ribbon-vertical-lid {
+  position: absolute;
+  background: linear-gradient(to bottom, var(--accent-rose), var(--accent-gold));
+  box-shadow: 0 0 10px rgba(244, 194, 194, 0.3);
+}
+
+.ribbon-vertical {
+  width: 25px;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ribbon-horizontal {
+  width: 100%;
+  height: 25px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(to right, var(--accent-rose), var(--accent-gold));
+}
+
+.ribbon-vertical-lid {
+  width: 25px;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Bow */
+.bow {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 30px;
+  z-index: 4;
+}
+
+.bow-left, .bow-right {
+  position: absolute;
+  width: 35px;
+  height: 25px;
+  border: 4px solid var(--accent-rose);
+  border-radius: 50% 50% 0 50%;
+  top: 0;
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+}
+
+.bow-left {
+  left: -5px;
+  transform: rotate(-15deg);
+}
+
+.bow-right {
+  right: -5px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(15deg);
+}
+
+.bow-center {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: var(--accent-gold);
+  border-radius: 50%;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px rgba(255, 216, 168, 0.8);
+}
+
+/* Shadow */
+.gift-shadow {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 20px;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.6) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 1;
+  filter: blur(5px);
+  transition: all 0.3s ease;
+}
+
+.gift-container:hover .gift-shadow {
+  width: 140px;
+  bottom: -30px;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.4) 0%, transparent 70%);
+}
+
+@media (max-width: 480px) {
+  .gift-container {
+    transform: scale(0.8);
+  }
+}
+

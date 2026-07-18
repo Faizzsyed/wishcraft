@@ -1,0 +1,55 @@
+.legal-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+}
+
+.legal-page__main {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 24px 70px;
+}
+
+.legal-page__panel {
+  width: min(560px, 100%);
+  padding: 42px;
+  text-align: center;
+}
+
+.legal-page__eyebrow {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--accent-gold);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.legal-page__panel h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2.25rem, 8vw, 4rem);
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.legal-page__panel p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+
+@media (max-width: 520px) {
+  .legal-page__main {
+    padding: 96px 18px 50px;
+  }
+
+  .legal-page__panel {
+    padding: 32px 22px;
+  }
+}

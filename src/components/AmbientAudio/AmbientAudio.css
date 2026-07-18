@@ -1,0 +1,199 @@
+.ambient-audio {
+  position: fixed;
+  right: calc(24px + env(safe-area-inset-right));
+  bottom: calc(var(--ambient-toggle-bottom, 24px) + env(safe-area-inset-bottom));
+  z-index: 1120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ambient-audio__button {
+  width: 54px;
+  height: 54px;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: var(--text-primary);
+  background:
+    radial-gradient(circle at 35% 24%, var(--accent-glow), transparent 34%),
+    var(--surface-bg-strong);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow), 0 0 24px var(--accent-glow);
+  cursor: pointer;
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    color 0.24s ease,
+    background 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.24s ease;
+}
+
+.ambient-audio__button:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-gold);
+}
+
+.ambient-audio__button:active {
+  transform: translateY(-1px) scale(0.96);
+}
+
+.ambient-audio__button:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 4px;
+}
+
+.ambient-audio__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+  box-shadow: var(--shadow);
+}
+
+.ambient-audio__icon {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  color: var(--accent-gold);
+}
+
+.ambient-audio__waves {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ambient-audio__waves span {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  opacity: 0;
+}
+
+.ambient-audio--playing .ambient-audio__waves {
+  opacity: 1;
+}
+
+.ambient-audio--playing .ambient-audio__waves span {
+  animation: ambientWave 1.9s ease-out infinite;
+}
+
+.ambient-audio--playing .ambient-audio__waves span:nth-child(2) {
+  animation-delay: 0.36s;
+}
+
+.ambient-audio--playing .ambient-audio__waves span:nth-child(3) {
+  animation-delay: 0.72s;
+}
+
+.ambient-audio--needs-tap .ambient-audio__button {
+  animation: ambientTapHint 1.7s ease-in-out 3;
+}
+
+.ambient-audio__tooltip {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  width: max-content;
+  max-width: min(220px, calc(100vw - 98px));
+  padding: 8px 11px;
+  color: var(--text-primary);
+  background: var(--surface-bg-strong);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  font-size: 0.78rem;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ambient-audio:hover .ambient-audio__tooltip,
+.ambient-audio:focus-within .ambient-audio__tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+:root[data-theme='light'] .ambient-audio__button {
+  color: var(--text-primary);
+  background:
+    radial-gradient(circle at 34% 22%, var(--rose-glow), transparent 36%),
+    rgba(255, 246, 232, 0.86);
+  border-color: rgba(183, 110, 121, 0.34);
+  box-shadow: 0 18px 42px rgba(89, 55, 31, 0.18), 0 0 22px rgba(183, 110, 121, 0.16);
+}
+
+:root[data-theme='light'] .ambient-audio__icon {
+  color: var(--accent-rose);
+}
+
+:root[data-theme='light'] .ambient-audio__button:hover,
+:root[data-theme='light'] .ambient-audio__button:focus-visible {
+  border-color: var(--accent-rose);
+}
+
+@keyframes ambientWave {
+  0% {
+    opacity: 0.34;
+    transform: scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes ambientTapHint {
+  0%,
+  100% {
+    box-shadow: var(--shadow), 0 0 16px var(--accent-glow);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow: var(--shadow), 0 0 34px var(--accent-glow);
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 520px) {
+  .ambient-audio {
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(var(--ambient-toggle-bottom, 18px) + env(safe-area-inset-bottom));
+  }
+
+  .ambient-audio__button {
+    width: 50px;
+    height: 50px;
+  }
+
+  .ambient-audio__tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-audio__button,
+  .ambient-audio__tooltip {
+    transition: none;
+  }
+
+  .ambient-audio--playing .ambient-audio__waves span,
+  .ambient-audio--needs-tap .ambient-audio__button {
+    animation: none;
+  }
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var legacyThemeKey = ['birthday', 'wish-theme'].join('');
+          var savedTheme = localStorage.getItem('wishcraft-theme') || localStorage.getItem(legacyThemeKey);
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersDark ? 'dark' : 'light');
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      })();
+    </script>
+    <title>WishCraft — Create Beautiful Digital Letters</title>
+    <meta name="title" content="WishCraft — Create Beautiful Digital Letters" />
+    <meta name="description" content="Create personalized digital letters with photos, music, themes and shareable experiences." />
+    <meta property="og:title" content="WishCraft — Create Beautiful Digital Letters" />
+    <meta property="og:description" content="Create personalized digital letters with photos, music, themes and shareable experiences." />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

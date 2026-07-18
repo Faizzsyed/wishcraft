@@ -1,0 +1,265 @@
+/* Loading State */
+.receiver-loading,
+.receiver-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: var(--receiver-loading-bg);
+  color: var(--accent-gold);
+  font-family: var(--font-serif);
+  position: relative;
+  overflow: hidden;
+}
+
+.loading-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  line-height: 1;
+  margin-bottom: 20px;
+  color: var(--text-primary);
+  filter: drop-shadow(0 0 20px var(--accent-glow));
+}
+
+.loading-brand-symbol {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--accent-gold);
+  border-radius: 2px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 14px var(--accent-glow);
+  position: relative;
+  flex: 0 0 18px;
+}
+
+.loading-brand-symbol::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+}
+
+.loading-particles {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 216, 168, 0.2);
+}
+
+.receiver-loading p,
+.receiver-container p {
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Error State */
+.receiver-error {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.error-brand {
+  color: var(--accent-gold);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.error-content h2 {
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+.error-content p {
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  margin-bottom: 40px;
+}
+
+
+.receiver-error-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 20% 10%, var(--accent-glow), transparent 35%),
+    linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+  color: var(--text-primary);
+}
+
+.receiver-error-page .receiver-error {
+  flex: 1;
+  height: auto;
+  min-height: calc(100vh - 150px);
+  background: transparent;
+}
+/* Cinematic Layout */
+.receiver-layout,
+.receiver-error {
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 20% 10%, var(--accent-glow), transparent 35%),
+    linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+  color: var(--text-primary);
+}
+
+.gift-section-wrapper {
+  transition: all 1s ease-in-out;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* When gift opens, we could shrink its section or let the user scroll naturally. Let's let them scroll naturally. */
+
+.cinematic-content {
+  display: flex;
+  flex-direction: column;
+  gap: 100px;
+  padding-bottom: 150px;
+}
+
+.cinematic-hero {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+
+.cinematic-hero h1 {
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-family: var(--font-serif);
+  background: linear-gradient(135deg, var(--accent-gold), var(--text-primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 20px rgba(255, 216, 168, 0.1));
+}
+
+/* Music Section */
+.receiver-music-section {
+  max-width: 800px;
+  margin: 0 auto;
+  width: 90%;
+  padding: 60px 40px;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 30px;
+  backdrop-filter: blur(20px);
+  text-align: center;
+}
+
+.music-title {
+  color: var(--accent-gold);
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  margin-bottom: 30px;
+}
+
+.mp3-playlist-receiver {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.receiver-audio {
+  width: 100%;
+  border-radius: 50px;
+  outline: none;
+}
+
+.spotify-embed-wrapper {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.youtube-embed-wrapper {
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-width: 700px;
+  margin: 0 auto;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+/* Cinematic Ending */
+.cinematic-ending {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+
+.cinematic-ending h2 {
+  font-size: clamp(4rem, 10vw, 8rem);
+  font-family: var(--font-serif);
+  color: var(--accent-gold);
+  margin-bottom: 20px;
+  filter: drop-shadow(0 0 30px rgba(255, 216, 168, 0.2));
+}
+
+.cinematic-ending p {
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.ending-sender {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+/* Theme Special Element Styling */
+.theme-special-element {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin: 60px auto;
+  padding: 25px 50px;
+  width: auto;
+  max-width: 90%;
+  
+  /* Elevate it slightly more than standard glass panel */
+  box-shadow: var(--shadow);
+}
+
+.theme-special-element h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+  letter-spacing: 2px;
+  text-shadow: 0 5px 15px var(--accent-glow);
+  margin: 0;
+  white-space: nowrap; /* Keep the text on one beautiful line */
+}
+
+@media (max-width: 768px) {
+  .theme-special-element h2 {
+    white-space: normal; /* Allow wrapping on small mobile screens */
+    line-height: 1.4;
+  }
+}

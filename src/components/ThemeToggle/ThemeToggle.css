@@ -1,0 +1,13 @@
+.global-theme-toggle {
+  position: fixed;
+  top: 22px;
+  right: 24px;
+  z-index: 1100;
+}
+
+@media (max-width: 520px) {
+  .global-theme-toggle {
+    top: 16px;
+    right: 16px;
+  }
+}

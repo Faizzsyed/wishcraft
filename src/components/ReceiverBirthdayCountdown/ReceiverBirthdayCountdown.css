@@ -1,0 +1,65 @@
+.receiver-birthday-countdown {
+  width: min(900px, 90%);
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 56px);
+  border: 1px solid var(--border-color);
+  border-radius: 28px;
+  background: var(--glass-bg);
+  box-shadow: var(--shadow), inset 0 0 24px var(--accent-glow);
+  text-align: center;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.receiver-birthday-countdown h2 {
+  margin: 0 0 28px;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 600;
+}
+
+.receiver-birthday-timer {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+}
+
+.receiver-birthday-time-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.receiver-birthday-time-block span {
+  font-family: var(--font-primary);
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--accent-rose), var(--accent-gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.receiver-birthday-time-block label {
+  color: var(--text-secondary);
+  font-size: clamp(0.72rem, 1.8vw, 0.9rem);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.receiver-birthday-today {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  line-height: 1.3;
+}
+
+@media (max-width: 640px) {
+  .receiver-birthday-timer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
