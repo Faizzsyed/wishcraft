@@ -159,6 +159,46 @@
 .thumbnail-card:hover .delete-thumb-btn { opacity: 1; }
 .delete-thumb-btn:hover { background: var(--error-color); }
 
+.uploading-indicator,
+.upload-error-text {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.uploading-indicator {
+  color: var(--accent-gold);
+}
+
+.upload-error-text {
+  color: var(--text-secondary);
+}
+
+.thumbnail-status {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.thumbnail-status.uploaded,
+.thumbnail-status.ready-inline {
+  background: rgba(46, 213, 115, 0.84);
+}
+
+.thumbnail-status.failed {
+  background: rgba(255, 77, 77, 0.84);
+}
+
 /* Text Areas */
 .form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
 .form-group label { color: var(--text-primary); font-weight: 500; font-size: 1.1rem; letter-spacing: 1px; }

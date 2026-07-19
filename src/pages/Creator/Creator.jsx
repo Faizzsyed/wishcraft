@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import {
   HiArrowLeft, HiDeviceMobile, HiArrowRight,
-  HiCake, HiHeart, HiSparkles, HiAcademicCap, 
+  HiCake, HiHeart, HiSparkles, HiAcademicCap,
   HiUserGroup, HiStar, HiHand, HiPhotograph, HiTrash, HiCheckCircle,
   HiMusicNote
 } from 'react-icons/hi';
@@ -11,6 +11,7 @@ import { QRCodeCanvas } from 'qrcode.react';
 import { FaWhatsapp, FaEnvelope, FaDownload, FaCheckCircle, FaTelegramPlane, FaFacebookF, FaShareAlt } from 'react-icons/fa';
 import confetti from 'canvas-confetti';
 import axios from 'axios';
+import imageCompression from 'browser-image-compression';
 
 import '../../components/Letter/Letter.css';
 import './Creator.css';
@@ -27,6 +28,8 @@ const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 const CLOUDINARY_CONFIG_ERROR = !CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET
   ? 'Cloudinary is not configured. Please set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET.'
   : '';
+const MAX_IMAGES = 5;
+const INLINE_IMAGE_MAX_LENGTH = 180000;
 
 const getGeneratedLetterUrl = (id) => `${window.location.origin}/view/${id}`;
 const getShareMessage = (id) => `I created something special for you!\n\nOpen your WishCraft letter here:\n${getGeneratedLetterUrl(id)}`;
@@ -45,7 +48,7 @@ const THEMES = [
 
 const FloatingInput = ({ label, name, type = 'text', value, onChange, required, maxLength }) => (
   <div className="floating-group">
-    <input 
+    <input
       type={type}
       name={name}
       value={value}
@@ -53,7 +56,7 @@ const FloatingInput = ({ label, name, type = 'text', value, onChange, required, 
       required={required}
       maxLength={maxLength}
       className="floating-input"
-      placeholder=" " 
+      placeholder=" "
     />
     <label className="floating-label">
       {label} {required && <span className="required-asterisk">*</span>}
@@ -62,6 +65,45 @@ const FloatingInput = ({ label, name, type = 'text', value, onChange, required, 
     {maxLength && <div className="char-counter">{value.length} / {maxLength}</div>}
   </div>
 );
+
+const readFileAsDataUrl = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(reader.error || new Error('Unable to read image.'));
+  reader.readAsDataURL(file);
+});
+
+const compressImage = async (file, options) => {
+  try {
+    return await imageCompression(file, options);
+  } catch {
+    return file;
+  }
+};
+
+const createInlineImage = async (file) => {
+  let compressed = file;
+  const attempts = [
+    { maxSizeMB: 0.1, maxWidthOrHeight: 900, useWebWorker: true, fileType: 'image/jpeg', initialQuality: 0.72 },
+    { maxSizeMB: 0.07, maxWidthOrHeight: 760, useWebWorker: true, fileType: 'image/jpeg', initialQuality: 0.58 },
+    { maxSizeMB: 0.045, maxWidthOrHeight: 620, useWebWorker: true, fileType: 'image/jpeg', initialQuality: 0.48 }
+  ];
+
+  for (const options of attempts) {
+    compressed = await compressImage(compressed, options);
+    const dataUrl = await readFileAsDataUrl(compressed);
+    if (dataUrl.length <= INLINE_IMAGE_MAX_LENGTH) return dataUrl;
+  }
+
+  throw new Error('Image is too large to save. Please try a smaller image.');
+};
+
+const getCloudinaryErrorMessage = (error) => {
+  const serverMessage = error?.response?.data?.error?.message;
+  if (serverMessage) return serverMessage;
+  if (error?.message) return error.message;
+  return 'Cloud upload failed.';
+};
 
 const templateDefaults = {
   birthday: {
@@ -115,12 +157,13 @@ const Creator = () => {
   const initialDefaults = templateDefaults[initialTheme] || templateDefaults.birthday;
   const initialDesignStyle = ['classic', 'cinematic', 'minimal'].includes(requestedDesign) ? requestedDesign : 'classic';
   const { saveDraft, isSaving, saveError, draftId } = useLetterDraft();
-  
+
   const [step, setStep] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
-  
+  const [uploadError, setUploadError] = useState('');
+
   const [formData, setFormData] = useState({
     lovedOneName: '',
     petName: '',
@@ -129,7 +172,7 @@ const Creator = () => {
     theme: initialTheme,
     designStyle: initialDesignStyle,
     images: [],
-    
+
     musicSource: 'mp3',
     mp3Playlist: [],
     mp3ActiveTrackIndex: 0,
@@ -149,21 +192,21 @@ const Creator = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    
+
     setFormData(prev => {
       const newData = { ...prev, [name]: value };
-      
+
       // If the theme is changed, dynamically update the default texts IF the user hasn't customized them
       if (name === 'theme') {
         const oldThemeDefault = templateDefaults[prev.theme] || templateDefaults.birthday;
         const newThemeDefault = templateDefaults[value] || templateDefaults.birthday;
-        
+
         // Only override if the current text matches the old default text exactly (meaning they didn't manually edit it)
         if (prev.greeting === oldThemeDefault.greeting) newData.greeting = newThemeDefault.greeting;
         if (prev.message === oldThemeDefault.message) newData.message = newThemeDefault.message;
         if (prev.signoff === oldThemeDefault.signoff) newData.signoff = newThemeDefault.signoff;
       }
-      
+
       return newData;
     });
   };
@@ -186,7 +229,17 @@ const Creator = () => {
       setStep(1);
       return;
     }
-    
+    if (formData.images.some(img => img.uploadStatus === 'uploading')) {
+      alert("Please wait, images are still getting ready.");
+      setStep(3);
+      return;
+    }
+    if (formData.images.some(img => img.uploadStatus === 'failed')) {
+      alert("Please remove failed images or upload them again.");
+      setStep(3);
+      return;
+    }
+
     const newDraftId = await saveDraft(formData);
     if (newDraftId) {
       const generatedLink = getGeneratedLetterUrl(newDraftId);
@@ -239,15 +292,17 @@ const Creator = () => {
 
   const processImages = async (files) => {
     const imageFiles = files.filter(file => file.type.startsWith('image/'));
-    const remainingSlots = 5 - formData.images.length;
+    const remainingSlots = MAX_IMAGES - formData.images.length;
     const filesToAdd = imageFiles.slice(0, remainingSlots);
     if (filesToAdd.length === 0) return;
+    setUploadError('');
 
     // 1. Instantly create local preview
     const newImages = filesToAdd.map(file => ({
       id: Math.random().toString(36).substr(2, 9),
       url: URL.createObjectURL(file),
       imageUrl: null,
+      uploadStatus: 'uploading',
       file
     }));
 
@@ -257,39 +312,70 @@ const Creator = () => {
     setIsUploadingImage(true);
     try {
       const uploadPromises = newImages.map(async (imgObj) => {
-        const formData = new FormData();
-        formData.append('file', imgObj.file);
-        if (CLOUDINARY_CONFIG_ERROR) {
-          throw new Error(CLOUDINARY_CONFIG_ERROR);
+        const uploadFile = await compressImage(imgObj.file, {
+          maxSizeMB: 0.8,
+          maxWidthOrHeight: 1800,
+          useWebWorker: true
+        });
+
+        try {
+          if (CLOUDINARY_CONFIG_ERROR) {
+            throw new Error(CLOUDINARY_CONFIG_ERROR);
+          }
+
+          const uploadFormData = new FormData();
+          uploadFormData.append('file', uploadFile);
+          uploadFormData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET.trim());
+
+          const response = await axios.post(
+            `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME.trim()}/image/upload`,
+            uploadFormData
+          );
+
+          return {
+            id: imgObj.id,
+            imageUrl: response.data.secure_url,
+            uploadStatus: 'uploaded'
+          };
+        } catch (error) {
+          console.warn("Cloudinary upload failed, using inline fallback:", getCloudinaryErrorMessage(error));
+          const inlineImageUrl = await createInlineImage(uploadFile);
+
+          return {
+            id: imgObj.id,
+            imageUrl: inlineImageUrl,
+            uploadStatus: 'ready-inline'
+          };
         }
-        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-        
-        const response = await axios.post(
-          `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, 
-          formData
-        );
-        
-        return {
-          id: imgObj.id,
-          imageUrl: response.data.secure_url
-        };
       });
 
       const uploadedImages = await Promise.all(uploadPromises);
-      
+
       setFormData(prev => {
         const updatedImages = prev.images.map(img => {
           const uploaded = uploadedImages.find(u => u.id === img.id);
           if (uploaded) {
-            return { ...img, imageUrl: uploaded.imageUrl };
+            return { ...img, imageUrl: uploaded.imageUrl, uploadStatus: uploaded.uploadStatus };
           }
           return img;
         });
         return { ...prev, images: updatedImages };
       });
+
+      if (uploadedImages.some(img => img.uploadStatus === 'ready-inline')) {
+        setUploadError('Cloud image upload was not available, so images were saved in compact quality for this letter.');
+      }
     } catch (error) {
-      console.error("Cloudinary upload error:", error);
-      alert("Image upload failed");
+      console.error("Image upload error:", error);
+      setUploadError(error.message || 'Image upload failed. Please try smaller JPG or PNG files.');
+      setFormData(prev => ({
+        ...prev,
+        images: prev.images.map(img => (
+          newImages.some(newImg => newImg.id === img.id)
+            ? { ...img, uploadStatus: 'failed' }
+            : img
+        ))
+      }));
     } finally {
       setIsUploadingImage(false);
     }
@@ -319,6 +405,8 @@ const Creator = () => {
   const selectedThemeObj = THEMES.find(t => t.id === formData.theme);
 
   const dateFieldLabel = formData.theme === 'birthday' ? 'Birthday Date' : 'Special Date';
+  const hasPendingImageUploads = formData.images.some(img => img.uploadStatus === 'uploading');
+  const hasFailedImageUploads = formData.images.some(img => img.uploadStatus === 'failed');
 
   const renderPreviewMusicIndicator = () => {
     if (formData.musicSource === 'mp3' && formData.mp3Playlist.length > 0) {
@@ -333,8 +421,8 @@ const Creator = () => {
     if (formData.musicSource === 'spotify' && formData.spotifyId) {
       return (
         <motion.div className="preview-spotify-widget" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} key="spotify">
-          <iframe 
-            src={`https://open.spotify.com/embed/${formData.spotifyId.type}/${formData.spotifyId.id}?utm_source=generator&theme=0`} 
+          <iframe
+            src={`https://open.spotify.com/embed/${formData.spotifyId.type}/${formData.spotifyId.id}?utm_source=generator&theme=0`}
             width="100%" height="80" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"
           ></iframe>
         </motion.div>
@@ -359,15 +447,15 @@ const Creator = () => {
         <button className="back-btn" onClick={() => step === 1 ? navigate('/') : handleBack()}>
           <HiArrowLeft size={20} /> {step === 1 ? 'Back to Home' : 'Back'}
         </button>
-        
+
         <div className="form-container">
           <div className="form-header">
             <motion.div className="step-indicator" initial={{ opacity: 0 }} animate={{ opacity: 1 }} key={step}>
               Step {step} of 5
             </motion.div>
-            
+
             <AnimatePresence mode="wait">
-              
+
               {/* Step 1: Who is this for? */}
               {step === 1 && (
                 <motion.div key="step1" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.3 }}>
@@ -419,7 +507,7 @@ const Creator = () => {
                 <motion.div key="step3" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.3 }}>
                   <h2>Upload Memories</h2>
                   <p>Add up to 5 images. Drag to reorder them.</p>
-                  <div 
+                  <div
                     className={`dropzone glass-panel ${isDragging ? 'drag-active' : ''}`}
                     onDragEnter={(e) => { e.preventDefault(); setIsDragging(true); }}
                     onDragLeave={(e) => { e.preventDefault(); setIsDragging(false); }}
@@ -430,10 +518,11 @@ const Creator = () => {
                     <HiPhotograph size={40} className="drop-icon" />
                     <h3>Click or Drag & Drop Images</h3>
                     <p>Supports JPG, PNG (Max 5 images)</p>
-                    <input type="file" multiple accept="image/*" ref={imgInputRef} onChange={(e) => processImages(Array.from(e.target.files))} hidden />
+                    <input type="file" multiple accept="image/*" ref={imgInputRef} onChange={(e) => { processImages(Array.from(e.target.files)); e.target.value = ''; }} hidden />
                   </div>
-                  {isUploadingImage && <div className="uploading-indicator" style={{ textAlign: 'center', marginTop: '10px' }}>Uploading images...</div>}
-                  <div className="thumbnails-counter">{formData.images.length} / 5 Images Uploaded</div>
+                  {isUploadingImage && <div className="uploading-indicator">Preparing images...</div>}
+                  {uploadError && <div className="upload-error-text">{uploadError}</div>}
+                  <div className="thumbnails-counter">{formData.images.length} / {MAX_IMAGES} Images Selected</div>
                   <div className="thumbnails-grid">
                     <AnimatePresence>
                       {formData.images.map((img, index) => (
@@ -445,6 +534,11 @@ const Creator = () => {
                           initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.5 }} layout
                         >
                           <img src={img.url} alt={`upload-${index}`} />
+                          {img.uploadStatus && (
+                            <span className={`thumbnail-status ${img.uploadStatus}`}>
+                              {img.uploadStatus === 'uploading' ? 'Saving' : img.uploadStatus === 'failed' ? 'Failed' : 'Ready'}
+                            </span>
+                          )}
                           <button className="delete-thumb-btn" onClick={(e) => { e.stopPropagation(); removeImage(img.id); }}>
                             <HiTrash size={16} />
                           </button>
@@ -463,7 +557,7 @@ const Creator = () => {
 
                   <div className="music-source-tabs">
                     {['mp3', 'spotify', 'youtube'].map((source) => (
-                      <button 
+                      <button
                         key={source}
                         className={`source-tab ${formData.musicSource === source ? 'active' : ''}`}
                         onClick={() => setFormData(prev => ({ ...prev, musicSource: source }))}
@@ -480,7 +574,7 @@ const Creator = () => {
                     <AnimatePresence mode="wait">
                       {formData.musicSource === 'mp3' && (
                         <motion.div key="mp3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                          <MusicMP3Player 
+                          <MusicMP3Player
                             playlist={formData.mp3Playlist}
                             setPlaylist={(updater) => setFormData(prev => ({ ...prev, mp3Playlist: typeof updater === 'function' ? updater(prev.mp3Playlist) : updater }))}
                             activeTrackIndex={formData.mp3ActiveTrackIndex}
@@ -488,10 +582,10 @@ const Creator = () => {
                           />
                         </motion.div>
                       )}
-                      
+
                       {formData.musicSource === 'spotify' && (
                         <motion.div key="spotify" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                          <MusicSpotify 
+                          <MusicSpotify
                             url={formData.spotifyUrl}
                             setUrl={(url) => setFormData(prev => ({ ...prev, spotifyUrl: url }))}
                             spotifyId={formData.spotifyId}
@@ -502,7 +596,7 @@ const Creator = () => {
 
                       {formData.musicSource === 'youtube' && (
                         <motion.div key="youtube" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                          <MusicYouTube 
+                          <MusicYouTube
                             url={formData.youtubeUrl}
                             setUrl={(url) => setFormData(prev => ({ ...prev, youtubeUrl: url }))}
                             videoId={formData.youtubeId}
@@ -521,7 +615,7 @@ const Creator = () => {
                 <motion.div key="step5" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.3 }}>
                   <h2>Craft Your Letter</h2>
                   <p>Write a beautiful message that updates live on the right.</p>
-                  
+
                   {saveError && (
                     <div className="error-banner">
                       <p>Error saving: {saveError}</p>
@@ -531,7 +625,7 @@ const Creator = () => {
                   <form className="creator-form" onSubmit={e => e.preventDefault()}>
                     <div className="form-group">
                       <label>Main Message</label>
-                      <textarea 
+                      <textarea
                         name="message" value={formData.message} onChange={handleChange}
                         placeholder="Write your heart out..." className="glass-input message-input"
                       />
@@ -544,7 +638,7 @@ const Creator = () => {
 
           <div className="bottom-nav">
             {step < 5 && (
-              <button 
+              <button
                 className={`next-btn premium-glow-btn ${step === 1 && !formData.lovedOneName.trim() ? 'disabled' : ''}`}
                 onClick={handleNext}
                 disabled={step === 1 && !formData.lovedOneName.trim()}
@@ -554,15 +648,15 @@ const Creator = () => {
                 <div className="glow-effect"></div>
               </button>
             )}
-            
+
             {step === 5 && (
-                <button 
+                <button
                   className={`premium-glow-btn save-btn ${isSaving ? 'saving' : ''}`}
                   onClick={handleSaveAndGenerate}
-                  disabled={isSaving}
+                  disabled={isSaving || hasPendingImageUploads || hasFailedImageUploads}
                 >
                   <span>
-                    {isSaving ? 'Saving...' : 'Save & Generate Link'}
+                    {isSaving ? 'Saving...' : hasPendingImageUploads ? 'Preparing Images...' : 'Save & Generate Link'}
                   </span>
                   {!isSaving && <div className="glow-effect"></div>}
                 </button>
@@ -575,22 +669,22 @@ const Creator = () => {
       <div className="creator-preview-section">
         <motion.div className="preview-sticky-container" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }}>
           <div className="preview-header"><HiDeviceMobile size={24} /><span>Live Mobile Preview</span></div>
-          
+
           <div className="mobile-frame glass-panel">
             <div className="mobile-notch"></div>
-            
+
             <div className="mobile-screen paper-texture">
               <div className="theme-glow-overlay" style={{ background: selectedThemeObj?.gradient }}></div>
 
               <div className="preview-content">
                 <AnimatePresence mode="wait">
-                  <motion.div 
+                  <motion.div
                     key={previewGreeting + formData.message + previewSignoff + formData.specialDate + formData.theme + formData.images.length}
                     initial={{ opacity: 0.5, filter: "blur(4px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={{ duration: 0.3 }}
                     className="live-letter-text"
                   >
                     {formData.specialDate && <div className="preview-date">{new Date(formData.specialDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>}
-                    
+
                     {formData.images.length > 0 && (
                       <div className="preview-image-grid">
                         {formData.images.map((img, i) => (
@@ -621,7 +715,7 @@ const Creator = () => {
         {showSuccessModal && (
           <motion.div className="modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.div className="share-center-modal glass-panel" initial={{ scale: 0.8, opacity: 0, y: 50 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.8, opacity: 0 }} transition={{ type: "spring", damping: 25, stiffness: 300 }}>
-              
+
               <div className="success-icon-wrapper check-animated">
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.3, type: "spring" }}>
                   <FaCheckCircle size={50} className="success-icon" />
@@ -630,7 +724,7 @@ const Creator = () => {
 
               <h2>Letter Created Successfully!</h2>
               <p>Your personalized digital letter has been created successfully.</p>
-              
+
               <div className="link-box">
                 <input type="text" readOnly value={getGeneratedLetterUrl(draftId)} />
               </div>
@@ -655,34 +749,34 @@ const Creator = () => {
 
               <div className="social-share-section">
                 <div className="share-center-grid">
-                  <button 
+                  <button
                     className="social-card whatsapp-card"
                     onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(getShareMessage(draftId))}`, '_blank')}
                   >
                     <FaWhatsapp size={24} /> <span>WhatsApp</span>
                   </button>
 
-                  <button 
+                  <button
                     className="social-card telegram-card"
                     onClick={() => window.open(`https://t.me/share/url?url=${encodeURIComponent(getGeneratedLetterUrl(draftId))}&text=${encodeURIComponent('I created something special for you!')}`, '_blank')}
                   >
                     <FaTelegramPlane size={24} /> <span>Telegram</span>
                   </button>
-                  
-                  <button 
+
+                  <button
                     className="social-card facebook-card"
                     onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(getGeneratedLetterUrl(draftId))}`, '_blank')}
                   >
                     <FaFacebookF size={24} /> <span>Facebook</span>
                   </button>
 
-                  <button 
+                  <button
                     className="social-card email-card"
                     onClick={() => window.location.href = `mailto:?subject=${encodeURIComponent('A Special WishCraft Letter Awaits')}&body=${encodeURIComponent(getShareMessage(draftId))}`}
                   >
                     <FaEnvelope size={24} /> <span>Email</span>
                   </button>
-                  
+
                   {navigator.share && (
                     <button className="social-card native-card" onClick={handleNativeShare}>
                       <FaShareAlt size={24} /> <span>Share</span>

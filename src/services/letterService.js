@@ -1,6 +1,14 @@
 ﻿import { db, firebaseConfigError, ensureAuthenticatedUser } from './firebase';
 import { collection, doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 
+const normalizeImageList = (images = []) => images
+  .map((img) => {
+    const url = typeof img === 'string' ? img : (img.imageUrl || img.url);
+    if (typeof url !== 'string') return null;
+    return url.startsWith('blob:') ? null : url;
+  })
+  .filter(Boolean);
+
 export const saveLetterDraft = async (draftId, letterData) => {
   if (!db) {
     throw new Error(firebaseConfigError || 'Firebase is not configured.');
@@ -39,7 +47,7 @@ export const saveLetterDraft = async (draftId, letterData) => {
       message: letterData.message,
       signoff: letterData.signoff,
       senderName: letterData.senderName || '',
-      images: letterData.images ? letterData.images.filter(img => img.imageUrl).map(img => img.imageUrl) : [],
+      images: normalizeImageList(letterData.images),
       
       musicSource: letterData.musicSource,
       mp3ActiveTrackIndex: letterData.mp3ActiveTrackIndex,

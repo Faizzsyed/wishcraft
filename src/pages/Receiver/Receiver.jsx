@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { doc, getDoc } from 'firebase/firestore';
@@ -16,13 +16,36 @@ import { toDate } from '../../utils/dateUtils';
 import Background from '../../components/Background/Background';
 import Footer from '../../components/Footer/Footer';
 
+const getSpotifyEmbedSrc = (spotifyId, shouldAutoplay) => {
+  const params = new URLSearchParams({
+    utm_source: 'generator',
+    theme: '0'
+  });
+
+  if (shouldAutoplay) params.set('autoplay', '1');
+
+  return `https://open.spotify.com/embed/${spotifyId.type}/${spotifyId.id}?${params.toString()}`;
+};
+
+const getYouTubeEmbedSrc = (videoId, shouldAutoplay) => {
+  const params = new URLSearchParams({
+    rel: '0',
+    playsinline: '1'
+  });
+
+  if (shouldAutoplay) params.set('autoplay', '1');
+
+  return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+};
+
 import '../../components/Background/Background.css';
 import './Receiver.css';
 
 const Receiver = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  
+  const mp3AudioRefs = useRef([]);
+
   const [data, setData] = useState(null);
 
   const templateConfig = {
@@ -157,7 +180,7 @@ const Receiver = () => {
           const lockEnabled = fetchedData.lockEnabled === true;
           const isAccessLocked = !!(lockEnabled && unlockAt && unlockAt.getTime() > Date.now());
           setLockedUntil(isAccessLocked ? unlockAt : null);
-          
+
           // Ensure the first page/section renders first by resetting scroll
           window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         } else {
@@ -176,6 +199,17 @@ const Receiver = () => {
       setLoading(false);
     }
   }, [id]);
+
+  useEffect(() => {
+    if (!isGiftOpened || data?.musicSource !== 'mp3' || !data?.mp3Playlist?.length) return;
+
+    const activeIndex = Number.isInteger(data.mp3ActiveTrackIndex) ? data.mp3ActiveTrackIndex : 0;
+    const audio = mp3AudioRefs.current[activeIndex] || mp3AudioRefs.current[0];
+    if (!audio) return;
+
+    audio.volume = 0.85;
+    audio.play().catch(() => {});
+  }, [isGiftOpened, data]);
 
   useEffect(() => {
     // If the user reaches the bottom, trigger fireworks
@@ -219,12 +253,12 @@ const Receiver = () => {
     return (
       <div className="receiver-container">
         <Background themeConfig={themeConfig} />
-        <motion.div 
+        <motion.div
           className="loading-particles"
           animate={{ rotate: 360 }}
           transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
         />
-        <motion.div 
+        <motion.div
           className="loading-logo"
           animate={{ scale: [1, 1.05, 1], opacity: [0.72, 1, 0.72] }}
           transition={{ repeat: Infinity, duration: 2 }}
@@ -287,9 +321,9 @@ const Receiver = () => {
       {/* Reveal content smoothly once gift is opened */}
       <AnimatePresence>
         {isGiftOpened && (
-          <motion.div 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ duration: 1.5 }}
             className="cinematic-content"
           >
@@ -304,14 +338,14 @@ const Receiver = () => {
               >
                 {themeConfig.title} {themeConfig.emoji}
               </motion.h3>
-              <motion.h1 
+              <motion.h1
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 1, delay: 0.3 }}
-                style={{ 
-                  background: themeConfig.gradient, 
-                  WebkitBackgroundClip: 'text', 
+                style={{
+                  background: themeConfig.gradient,
+                  WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text',
                   color: 'transparent'
@@ -330,7 +364,7 @@ const Receiver = () => {
             )}
 
             {/* 3. Letter Reveal */}
-            <Letter 
+            <Letter
               greeting={data.lovedOneName ? `${data.greeting} ${data.lovedOneName}${data.petName ? ` (${data.petName})` : ''},` : data.greeting}
               message={data.message}
               signoff={data.senderName ? `${data.signoff}\n${data.senderName}` : data.signoff}
@@ -352,32 +386,40 @@ const Receiver = () => {
               (data.musicSource === 'spotify' && data.spotifyId) ||
               (data.musicSource === 'youtube' && data.youtubeId)) && (
               <div className="receiver-music-section">
-                <motion.h3 
+                <motion.h3
                   initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
                   className="music-title"
                 >
                   A Special Soundtrack
                 </motion.h3>
-                
+
                 {data.musicSource === 'mp3' && (
                   <div className="mp3-playlist-receiver">
                     {data.mp3Playlist.map((track, i) => (
-                      <audio key={i} src={track.url} controls className="receiver-audio" />
+                      <audio
+                        key={track.id || i}
+                        ref={(node) => { mp3AudioRefs.current[i] = node; }}
+                        src={track.url}
+                        controls
+                        autoPlay={i === (Number.isInteger(data.mp3ActiveTrackIndex) ? data.mp3ActiveTrackIndex : 0)}
+                        preload="auto"
+                        className="receiver-audio"
+                      />
                     ))}
                   </div>
                 )}
                 {data.musicSource === 'spotify' && (
                   <div className="spotify-embed-wrapper">
-                    <iframe 
-                      src={`https://open.spotify.com/embed/${data.spotifyId.type}/${data.spotifyId.id}?utm_source=generator&theme=0`} 
+                    <iframe
+                      src={getSpotifyEmbedSrc(data.spotifyId, isGiftOpened)}
                       width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"
                     ></iframe>
                   </div>
                 )}
                 {data.musicSource === 'youtube' && (
                   <div className="youtube-embed-wrapper">
-                    <iframe 
-                      width="100%" height="100%" src={`https://www.youtube.com/embed/${data.youtubeId}`} 
+                    <iframe
+                      width="100%" height="100%" src={getYouTubeEmbedSrc(data.youtubeId, isGiftOpened)}
                       title="YouTube video" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen
                     ></iframe>
                   </div>
@@ -414,16 +456,16 @@ const Receiver = () => {
             )}
 
             {/* 7. Thank You Screen (Fireworks trigger on scroll reach here) */}
-            <motion.div 
+            <motion.div
               className="cinematic-ending"
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 1.5 }}
             >
-               <h2 style={{ 
-                  background: themeConfig.gradient, 
-                  WebkitBackgroundClip: 'text', 
+               <h2 style={{
+                  background: themeConfig.gradient,
+                  WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text',
                   color: 'transparent'
@@ -434,7 +476,7 @@ const Receiver = () => {
                {data.senderName && <span className="ending-sender" style={{ color: themeConfig.color }}>With love, {data.senderName}</span>}
             </motion.div>
 
-          
+
             <Footer variant="compact" />
 </motion.div>
         )}
