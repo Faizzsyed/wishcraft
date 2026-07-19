@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { getCountdownParts, getNextAnnualDate, isSameMonthDay } from '../../utils/dateUtils';
+import { getCountdownParts, isSameMonthDay, toDate } from '../../utils/dateUtils';
 import './ReceiverBirthdayCountdown.css';
 
 const ReceiverBirthdayCountdown = ({ birthdayDate, birthdayTime = '00:00', themeConfig }) => {
@@ -13,11 +13,18 @@ const ReceiverBirthdayCountdown = ({ birthdayDate, birthdayTime = '00:00', theme
 
   if (!birthdayDate) return null;
 
-  const isToday = isSameMonthDay(birthdayDate, now);
-  const nextBirthday = getNextAnnualDate(birthdayDate, birthdayTime, now);
-  const timeLeft = getCountdownParts(nextBirthday, now);
+  const birthdayTarget = toDate(birthdayDate);
+  if (!birthdayTarget) return null;
 
-  if (!nextBirthday || !timeLeft) return null;
+  if (birthdayTime && birthdayTime.includes(':')) {
+    const [hours, minutes] = birthdayTime.split(':').map(Number);
+    birthdayTarget.setHours(Number.isFinite(hours) ? hours : 0, Number.isFinite(minutes) ? minutes : 0, 0, 0);
+  }
+
+  const isToday = isSameMonthDay(birthdayDate, now);
+  const timeLeft = getCountdownParts(birthdayTarget, now);
+
+  if (!timeLeft || (timeLeft.diff <= 0 && !isToday)) return null;
 
   return (
     <motion.section
