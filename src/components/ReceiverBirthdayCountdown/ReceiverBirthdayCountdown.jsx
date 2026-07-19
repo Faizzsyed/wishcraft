@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { getCountdownParts, isSameMonthDay, toDate } from '../../utils/dateUtils';
+import { getCountdownParts, getNextAnnualDate, isSameMonthDay, toDate } from '../../utils/dateUtils';
 import './ReceiverBirthdayCountdown.css';
 
 const ReceiverBirthdayCountdown = ({ birthdayDate, birthdayTime = '00:00', themeConfig }) => {
@@ -13,18 +13,25 @@ const ReceiverBirthdayCountdown = ({ birthdayDate, birthdayTime = '00:00', theme
 
   if (!birthdayDate) return null;
 
-  const birthdayTarget = toDate(birthdayDate);
-  if (!birthdayTarget) return null;
+  const savedDate = toDate(birthdayDate);
+  if (!savedDate) return null;
 
+  const exactTargetDate = new Date(savedDate.getTime());
   if (birthdayTime && birthdayTime.includes(':')) {
     const [hours, minutes] = birthdayTime.split(':').map(Number);
-    birthdayTarget.setHours(Number.isFinite(hours) ? hours : 0, Number.isFinite(minutes) ? minutes : 0, 0, 0);
+    exactTargetDate.setHours(Number.isFinite(hours) ? hours : 0, Number.isFinite(minutes) ? minutes : 0, 0, 0);
   }
 
   const isToday = isSameMonthDay(birthdayDate, now);
-  const timeLeft = getCountdownParts(birthdayTarget, now);
+  const targetDate = exactTargetDate.getTime() > now.getTime() || isToday
+    ? exactTargetDate
+    : getNextAnnualDate(birthdayDate, birthdayTime, now);
+  const timeLeft = getCountdownParts(targetDate, now);
+  const countdownTitle = targetDate?.getFullYear() > now.getFullYear()
+    ? 'Countdown to the next birthday'
+    : 'Countdown to the special day';
 
-  if (!timeLeft || (timeLeft.diff <= 0 && !isToday)) return null;
+  if (!targetDate || !timeLeft) return null;
 
   return (
     <motion.section
@@ -36,7 +43,7 @@ const ReceiverBirthdayCountdown = ({ birthdayDate, birthdayTime = '00:00', theme
       aria-labelledby="receiver-birthday-countdown-title"
     >
       <h2 id="receiver-birthday-countdown-title" style={{ color: themeConfig?.color }}>
-        Countdown to the special day
+        {countdownTitle}
       </h2>
       {isToday ? (
         <p className="receiver-birthday-today">Today is the special day!</p>
