@@ -16,16 +16,8 @@ const ReceiverBirthdayCountdown = ({ birthdayDate, birthdayTime = '00:00', theme
   const savedDate = toDate(birthdayDate);
   if (!savedDate) return null;
 
-  const exactTargetDate = new Date(savedDate.getTime());
-  if (birthdayTime && birthdayTime.includes(':')) {
-    const [hours, minutes] = birthdayTime.split(':').map(Number);
-    exactTargetDate.setHours(Number.isFinite(hours) ? hours : 0, Number.isFinite(minutes) ? minutes : 0, 0, 0);
-  }
-
   const isToday = isSameMonthDay(birthdayDate, now);
-  const targetDate = exactTargetDate.getTime() > now.getTime() || isToday
-    ? exactTargetDate
-    : getNextAnnualDate(birthdayDate, birthdayTime, now);
+  const targetDate = getNextAnnualDate(birthdayDate, birthdayTime, now);
   const timeLeft = getCountdownParts(targetDate, now);
   const countdownTitle = targetDate?.getFullYear() > now.getFullYear()
     ? 'Countdown to the next birthday'
